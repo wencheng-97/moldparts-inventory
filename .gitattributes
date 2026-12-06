@@ -1,0 +1,13 @@
+# 统一换行符，避免 Windows/macOS 协作时整文件 diff
+* text=auto eol=lf
+
+# 二进制：不做换行转换，也不做文本 diff
+*.exe binary
+*.png binary
+*.jpg binary
+
+# Windows 批处理：仓库内即存 CRLF，下载 ZIP 后 cmd 可直接解析
+*.bat -text
+
+*.md text eol=lf
+*.json text eol=lf

@@ -1,0 +1,35 @@
+# ---- 运行时数据（严禁入库：含车间真实业务数据）----
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# 备份与导出产物
+backup/
+*.json.bak
+启动错误.log
+*.log
+
+# 源码与构建残留（源码不随本仓库外发，防止误提交）
+server.py
+web/
+tools/
+build/
+dist/
+*.spec
+__pycache__/
+*.py[cod]
+
+# 系统 / 编辑器
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# 临时文件
+~$*
+*.tmp
