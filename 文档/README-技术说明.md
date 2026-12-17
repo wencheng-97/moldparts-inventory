@@ -97,7 +97,7 @@ node tools/shot.js
 因此交付形态改为一句话：**单文件 exe，目标机不需要任何运行环境**。
 
 - 打包：PyInstaller 6.x，`--onefile --console --add-data "<abs>/web;web"`
-  产物 `模具配件出入库.exe`（当前 12.05 MB，v2.5.1；用 `--distpath .` 直接输出到项目根目录）
+  产物 `模具配件出入库.exe`（当前 12.09 MB，v2.5.4；用 `--distpath .` 直接输出到项目根目录）
 - 冻结态路径解析（server.py 顶部）：
   - `BASE_DIR` = exe 所在目录 → `data/`、`启动错误.log` 落在 exe 旁，便于整体拷贝迁移
   - `WEB_DIR` = `sys._MEIPASS/web` → 静态资源从 exe 内部解包读取，换机器/换目录不会丢
@@ -304,3 +304,67 @@ view-entry/stock/records/settings、二级切换可到 view-parts 与 view-recon
 - 版本号升 2.5.1（`APP_VERSION` / `APP_VER` / `footVer` / `sopVer` 同源，页脚与 SOP 自动跟随）。
 - 验证：1440/390/360 三档 `docOverflow=0`、`row.scrollWidth == clientWidth`、脚本错误 0；
   头像满幅可见（natural 144×145，渲染 37.7×38）。
+
+## 15. v2.5.2：界面多语言（中文 / English / 日本語）（2026-12-17）
+
+需求：增加语言切换，支持中文、英语、日语。
+
+- **仍为单文件、无外部依赖**：两套译文（`I18N` 界面 379 条 + `CAT_I18N` 分类树 196 个名称）以
+  JSON 内嵌在 `web/index.html` 的 `<script>` 顶部，中文字面量继续作为源文案与字典键。
+- **切换入口**：顶栏 `.hdr-right` 的 `.lang-seg` 胶囊（中文 / EN / 日本語）与设置页首张「界面语言」卡片，
+  两处共用 `data-lang` 按钮。选择写入 `localStorage['moldparts_lang']`，点击后 `location.reload()`；
+  各设备独立，不改服务端、不改数据结构。
+- **渲染策略（最小侵入）**：
+  - `t(s, vars)` 取译文并替换 `{name}` 占位；含变量或 HTML 的句子在生成处显式调用（toast、confirm、
+    KPI 标题、页脚合计、日历标题 / 提示、对账体检、设置页文案、导出 / 导入提示、备份目录弹窗等）。
+  - 其余静态 DOM 与 `innerHTML` 渲染出的完整文案，由 `MutationObserver` 驱动 `trEl/trTextNode/trAttr`
+    按字典自动翻译（文本节点、`placeholder / title / aria-label / alt`）；多行模板文本按空白折叠后匹配。
+  - 特殊结构用 `data-i18n-html="@key"` 整块替换（首页大标题、数据说明段、帮助弹层两段含 `<code>/<b>` 的长文案、
+    备份目录提示）；`data-noi18n` 的子树跳过（语言切换器、打印 SOP 单页、导入示例里的中文分类路径）。
+  - 分类名：库内 `cat1/2/3` 仍存中文；显示统一走 `ct()` / `catDisp()`，级联菜单 `dataset.v` 仍存中文值，
+    搜索同时匹配原文与译文。分类译文单独放 `CAT_I18N`，避免与同名的零件规格（如「导柱」）混淆。
+  - 日期：中文 / 日文 `2026年12月`、`(木)`，英文 `Dec 2026`、`Thu`；周标题 / 月历 / 周历 / 年月选择面板同步。
+  - 单位、规格、材质、经手人、备注、导出 CSV/JSON 与打印单页保持原样（数据不翻译）。
+- 版本号升 2.5.2（`APP_VERSION` / `APP_VER` / `footVer` 同源），用 `build/模具配件出入库.spec` 重新打包 exe
+  （PyInstaller 6.22.3 + segno 1.6.6，12,085,776 B）。
+- 验证：EN 用汉字扫描、JA 用简体专用字扫描，覆盖六个视图、全部弹窗、日历月/周/提示、级联、导出、导入、
+  错误提示与删除 / 清空确认框；仅剩用户数据（规格 / 单位 / 经手人）与导入示例中的中文列名。
+  1440 / 390 / 360 三档三语言 `scrollWidth == clientWidth`、脚本错误 0；exe 实测 `/api/info` 返回 2.5.2、
+  首页响应体字节与 `web/index.html` MD5 一致、`/api/qr` 200。
+
+## 16. v2.5.3：库存总览表头排序（2026-12-17）
+
+需求：库存总览表格的「规格 / 图号、分类、材质、当前库存、安全库存」表头加排序，外观参照资源管理器（表头旁小箭头 ▲ / ▼）。
+
+- **表头结构**：`#view-stock thead tr#stockHead` 的 5 个 `th[data-sort]` 内放 `<button class="th-sort">` + `<span class="sort-ic">`；
+  「状态 / 操作」保持普通表头不参与排序。`th[data-sort]` 去内边距，点击热区为整格按钮（可 Tab 聚焦、回车触发），
+  带 `aria-sort="ascending|descending|none"` 与 `title` 提示（三条提示已入 EN/JA 字典）。
+- **箭头**：纯 CSS 双 chevron（`::before` 上、`::after` 下）；未激活时仅悬停显示浅色双箭头，
+  激活列只留单箭头（升序 ▲ / 降序 ▼），颜色随表头文字，打印时隐藏。字号 / 字距继承表头，右对齐列图标在文字右侧且整体右贴。
+- **排序规则**（`stockSort = {key, dir}` + `stockCmp(sm)` + `paintStockSort()`）：
+  - 默认 `spec asc`（规格升序，箭头停在「规格 / 图号」）；点同一列升 ↔ 降切换，点其它列从升序开始。
+  - 文本列 `spec / cat / material` 用 `localeCompare('zh-CN', {numeric:true, sensitivity:'base'})`；
+    分类取当前语言显示值 `catDisp(p)`（中/英/日各自按当前显示排序）；`—` 与空值始终排最后，不随升降序翻面。
+  - 数值列 `stock` 按 `stockMap()` 实时库存、`safety` 按 `p.safety` 数字大小；同值统一按规格升序稳定排列。
+  - 注意：默认排序由原来的「预警优先 + 规格升序」改为纯规格升序（表头箭头才与顺序一致）；预警仍由红字 / 徽标 /
+    KPI 与「仅看预警」筛选体现。
+- 版本号升 2.5.3（`APP_VERSION` / `APP_VER` / `footVer` 同源），重新打包 exe（12,088,105 B）。
+- 验证：逐列点击校验行序（库存升 / 降、安全库存、分类、材质降序空值置尾、规格升 / 降）与 `aria-sort`、`title`；
+  EN / JA 界面表头译文与提示正常；390px 无横向溢出、表头高 42px 与改造前一致；脚本错误 0；exe 实测返回 2.5.3、
+  首页 MD5 与 `web/index.html` 一致。
+
+## 17. v2.5.4：设置页开源项目入口（2026-12-17）
+
+需求：在「设置」页加入指向开源仓库 <https://github.com/wencheng-97/moldparts-inventory> 的入口，可点击、新标签页打开、与现有风格一致。
+
+- 位置：「设置 → 局域网与访问」卡片中，「打印操作说明单页」与「版本与运行方式」之间新增 `.settings-row.repo-row`；
+  作者署名行仍保持卡片最后一行。左侧两行文案（`.t` 开源项目 / `.d` 说明），右侧 `.a` 放药丸链接。
+- 链接：`<a class="btn sm repo-link" id="repoLink" href="https://github.com/wencheng-97/moldparts-inventory"
+  target="_blank" rel="noopener noreferrer">`，内嵌 GitHub 标记 SVG（15px）+ 仓库路径 `wencheng-97/moldparts-inventory` + `↗`。
+  复用 `.btn.sm` 的白底描边 / 圆角 / 悬停暖橙，与旁边的 `导出备份` 等按钮同一套观感；`.repo-link` 去下划线、`inline-flex` 对齐，
+  悬停时图标与箭头变品牌橙、箭头右上微移；≤560px 时链接铺满整行、路径超长省略。
+- 安全与离线：仅普通外链，`rel="noopener noreferrer"`，不引入任何外部脚本 / 字体 / 图片，页面本体仍离线可用。
+- 多语言：新增 3 条 EN / JA 译文（行标题、说明、链接 `title`），`I18N` 接口条数 385。
+- 版本号升 2.5.4（`APP_VERSION` / `APP_VER` / `footVer` 同源），重新打包 exe。
+- 验证：三语下 `href / target / rel / title` 正确；实际点击后新标签页打开目标仓库且当前页保持不动；1440 与 390px 无横向溢出、
+  脚本错误 0；exe 实测 `/api/info` 返回 2.5.4、首页 MD5 与 `web/index.html` 一致。
