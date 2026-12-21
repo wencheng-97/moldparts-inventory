@@ -28,9 +28,9 @@
 
 ## 快速开始
 
-1. **下载程序**：直接取本仓库根目录（`main` 分支始终是最新版本）的
-   [`模具配件出入库.exe`](./模具配件出入库.exe)、[`启动服务.bat`](./启动服务.bat) 与 [`文档/`](./文档)；
-   也可进入 [**Releases**](https://github.com/wencheng-97/moldparts-inventory/releases) 下载 zip 包（历史 Release 可能停留在旧版，最新请以 `main` 为准）。
+1. **下载程序**：进入 [**Releases**](https://github.com/wencheng-97/moldparts-inventory/releases/latest) 下载
+   `moldparts-inventory-v2.6.7.zip`（推荐，解压即得完整目录）；
+   或直接取本仓库根目录的 [`模具配件出入库.exe`](./模具配件出入库.exe)。
 
    > Release 附件名用 ASCII 是为了兼容 GitHub 下载接口，包内文件名均为中文原名。
    > 若只下了单文件 exe，建议改名为 `模具配件出入库.exe`——`启动服务.bat` 按此名查找。
