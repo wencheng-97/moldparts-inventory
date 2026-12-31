@@ -97,7 +97,7 @@ node tools/shot.js
 因此交付形态改为一句话：**单文件 exe，目标机不需要任何运行环境**。
 
 - 打包：PyInstaller 6.x，`--onefile --console --add-data "<abs>/web;web"`
-  产物 `模具配件出入库.exe`（当前 11.73 MB，v2.6.7；用 `--distpath .` 直接输出到项目根目录）
+  产物 `模具配件出入库.exe`（当前 11.73 MB，v2.6.8；用 `--distpath .` 直接输出到项目根目录）
 - 冻结态路径解析（server.py 顶部）：
   - `BASE_DIR` = exe 所在目录 → `data/`、`启动错误.log` 落在 exe 旁，便于整体拷贝迁移
   - `WEB_DIR` = `sys._MEIPASS/web` → 静态资源从 exe 内部解包读取，换机器/换目录不会丢
@@ -347,7 +347,7 @@ view-entry/stock/records/settings、二级切换可到 view-parts 与 view-recon
     分类取当前语言显示值 `catDisp(p)`（中/英/日各自按当前显示排序）；`—` 与空值始终排最后，不随升降序翻面。
   - 数值列 `stock` 按 `stockMap()` 实时库存、`safety` 按 `p.safety` 数字大小；同值统一按规格升序稳定排列。
   - 注意：默认排序由原来的「预警优先 + 规格升序」改为纯规格升序（表头箭头才与顺序一致）；预警仍由红字 / 徽标 /
-    KPI 与「仅看预警」筛选体现。
+    KPI 与「全部 / 预警」拨动开关体现。
 - 版本号升 2.5.3（`APP_VERSION` / `APP_VER` / `footVer` 同源），重新打包 exe（12,088,105 B）。
 - 验证：逐列点击校验行序（库存升 / 降、安全库存、分类、材质降序空值置尾、规格升 / 降）与 `aria-sort`、`title`；
   EN / JA 界面表头译文与提示正常；390px 无横向溢出、表头高 42px 与改造前一致；脚本错误 0；exe 实测返回 2.5.3、
@@ -458,3 +458,36 @@ view-entry/stock/records/settings、二级切换可到 view-parts 与 view-recon
 - 修复：改为兼容写法 `const rank = { in:0, out:1, adj:2 }[r.type]; return rank === undefined ? 9 : rank;`。全量扫描确认脚本中已无 `??` / `?.` / 可选 catch / 正则后行断言等高版本语法。
 - 版本升 2.6.7，重打包 exe 与交付资产。
 - 说明：今后新增脚本须保持与平板旧内核兼容（避免 `??`、`?.` 等 ES2020 语法）。
+
+## 26. v2.6.8：全软件乘号 `×` 统一改为 `*`（2026-12-31）
+
+需求：`×` 符号在电脑上不好打出，整个软件都改成 `*`。
+
+- **前端**：`web/index.html` 全量替换 28 处 `×` → `*`（占位提示、回执文案、示例零件规格、批量导入示例、`I18N` 中/英/日词条键值、弹窗关闭与取消选择按钮）；`web/index-lite.html` 1 处同步。中/英/日键值与 `t()` 调用处同步替换，查表保持一致。
+- **种子数据**：`server.py` 的 `SEED_PARTS` 16 处规格 `×` → `*`（如 `M8*30`、`Φ25*180`）。
+- **旧数据迁移**：新增 `migrate_star_symbol()`，启动时把 `part.spec/remark`、`flow.part_spec/mold_no/purpose/note`、`stocktake.name/note`、`stocktake_item.spec`、`op_log.detail` 中的 `×` 替换为 `*`（旧字符用 `chr(0xD7)` 表示，源码中不再出现 `×`）；已迁移本机库 14 条零件、16 条流水、14 条盘点项、3 条日志。
+- **文档**：使用说明中的回执示例与版本号同步；导入范本 CSV / XLSX 示例规格改为 `*`。
+- 版本升 2.6.8（`APP_VERSION` / `APP_VER` / `footVer`），重打包 exe 与交付资产。
+
+### 同版追加：库存总览筛选改为拨动开关「全部 ↔ 预警」（2026-12-31，版本号仍 2.6.8）
+
+需求：库存总览的「全部零件」状态下拉改为拨动开关式交互，在「全部」与「预警」之间拨动切换；版本号不迭代。
+
+- **控件**：库存总览工具条的 `<select id="stockFilter">`（全部零件 / 仅看预警 / 仅看零库存）替换为 `.stock-toggle#stockToggle`（`role="group"`，`title`/`aria-label` 为「全部 / 预警」）：内含滑动块 `span.stg-thumb` 与两枚 `button.stg-opt[data-mode="all|low"]`，固定宽 118px、高 38px，与搜索框 / 导出按钮同高。
+- **样式**：奶油药丸轨道 + 白色滑块（默认在「全部」一侧）；拨到「预警」时容器加 `.low`，滑块 `translateX(100%)` 滑到右侧并改用 `--warn-bg` / `--warn-line`，激活文字转 `--warn`，文字与 `aria-pressed` 同步。过渡 `.22s cubic-bezier(.3,.8,.3,1)`。
+- **JS**：新增 `stockMode()` / `setStockMode(mode)`；`getStockList()`、`renderStock()`、导出 `narrow` 判断及事件绑定全部改读 `#stockToggle`；原「仅看零库存（zero）」第三档随两档开关下线。
+- **三语**：新增词条「全部」（All / すべて）与「全部 / 预警」（All / Low stock / すべて / 警告）；I18N 现为 en 420、ja 421 条。
+- **版本**：按用户要求不升版本号（仍 2.6.8），重打包 exe、更新交付资产与校验信息。
+- **验证**：脚本语法检查通过；Edge（Chromium）实测 1440px：初始「全部」21 条 → 点「预警」4 条（与 `isLow` 统计一致）→ 返回「全部」21 条；滑块位移 55px、底色与文字色切换正确；`aria-pressed` 随状态更新；「预警 + 搜索」叠加正常；EN（All / Low）、JA（すべて / 警告）不溢出且 `title` 同步译文；390px 手机端无横向溢出、控件可见可点；控制台 0 报错。
+
+### 同版追加（2）：流水日期清除按钮 + 日历预览提示残留修复（2026-12-31，版本号仍 2.6.8）
+
+- **流水日期清除**：`#recFrom`/`#recTo` 右侧新增 `button#recDateClear.date-clear`（文案「清除」，`title="清除日期"`；EN Clear / Clear dates，JA クリア / 日付をクリア）。`syncDateClear()` 在 `renderRecords()` 开头根据两个日期是否有值切换 `.hidden`（任一有值即显示）；点击 `clearRecDates()` 清空两个日期输入并重渲染，`getFiltered()` 随之不再限制日期，显示全部流水。`≤560px` 时 `.date-range` 独占一行（`flex:1 1 100%`），两个日期输入 `flex:1 1 0; width:auto` 自适应收缩，清除按钮保持 36px 高；桌面端日期输入仍 150px。
+- **日历提示残留修复**：原 `bindCalCells` 只在格子的 `mouseleave` 收起 `#calTip`；点击有记录的日期时 `openDay()` → `go('records')` 切走视图，鼠标下的格子被替换而不再触发 `mouseleave`，`#calTip.show` 残留成固定定位黑框。新增 `hideCalTip()`，并在 `openDay()`、`setView()`、`renderCalendar()` 开头调用（覆盖点击跳转、任意导航切换、翻月/按周/换模式/今天等重渲染场景）。
+- 版本号仍 2.6.8，重打包 exe 与交付资产。
+- 验证：Edge 实测 1440 —— hover 日历格 `#calTip.show` 显示「12月3日 / 入库 7 件 出库 5 件 / 共 3 笔」；点击后跳转流水页，`#calTip` 无 `.show`、computed opacity=0，截图确认无黑框残留；悬停后直接点顶部导航切页也隐藏；清除按钮点击后 `recFrom/recTo` 均空、按钮隐藏、流水由单日 3 条恢复为全部 4 条；单边日期时按钮重现；EN/JA 文案正确；390px 手机端日期范围一行放下（两日期各 136px + 至 + 清除按钮 43px，无横向溢出），轻点清除正常；控制台 0 报错。
+
+### 同版追加（3）：交付包附带零件导入范本（2026-12-31，版本号仍 2.6.8）
+
+- 交付目录 `模具配件出入库_v2.6.8\` 新增 `模具配件档案_导入范本.xlsx`（69,584 B，sha256 前 16 `7cbd314ecebb8a58`；即工作区的 `模具配件档案_导入范本_带下拉.xlsx`，包内改名），放在 exe 同级；内含「导入表」三级联动下拉（1999 条数据验证）、隐藏「分类数据」与「填写说明」。GitHub 仓库根目录同步同名文件。
+- 交付说明 / README 的目录树与校验表、使用说明的导入提示与目录说明同步；重新打包同名 zip（v2.6.8，未升版本号）。

@@ -5,10 +5,10 @@
 
 | 项目 | 内容 |
 |---|---|
-| 当前版本 | **v2.6.7**（2026-12-18） · [Releases](https://github.com/wencheng-97/moldparts-inventory/releases) |
+| 当前版本 | **v2.6.8**（2026-12-31） · [Releases](https://github.com/wencheng-97/moldparts-inventory/releases) |
 | 适用单位 | 东莞康贝童车玩具有限公司 · 模具科 |
 | 交付形态 | 单文件 Windows 程序（免安装，目标机不需要 Python、不需要外网） |
-| 主程序 | `模具配件出入库.exe`（11,737,750 字节） |
+| 主程序 | `模具配件出入库.exe`（11,738,548 字节） |
 | 作者 | 駇城 · [wencheng97@foxmail.com](mailto:wencheng97@foxmail.com) |
 
 ---
@@ -29,7 +29,7 @@
 ## 快速开始
 
 1. **下载程序**：进入 [**Releases**](https://github.com/wencheng-97/moldparts-inventory/releases/latest) 下载
-   `moldparts-inventory-v2.6.7.zip`（推荐，解压即得完整目录）；
+   `moldparts-inventory-v2.6.8.zip`（推荐，解压即得完整目录）；
    或直接取本仓库根目录的 [`模具配件出入库.exe`](./模具配件出入库.exe)。
 
    > Release 附件名用 ASCII 是为了兼容 GitHub 下载接口，包内文件名均为中文原名。
@@ -84,6 +84,7 @@ moldparts-inventory/
 ├─ 交付说明.md                ← 交付总说明：用途、安装、基本使用、FAQ、校验值
 ├─ 模具配件出入库.exe         ← ★ 主程序，双击运行（已内置运行环境）
 ├─ 启动服务.bat               ← 备用启动方式，效果与双击 exe 相同（需与 exe 同目录）
+├─ 模具配件档案_导入范本.xlsx ← 零件档案批量导入范本（一级/二级/三级分类下拉联动）
 ├─ CHANGELOG.md               ← 版本沿革
 └─ 文档/
    ├─ 使用说明.md             ← 完整操作手册（现场贴墙用，含每日/每周/每月动作）
@@ -100,14 +101,15 @@ moldparts-inventory/
 
 ---
 
-## 校验信息（v2.6.7）
+## 校验信息（v2.6.8）
 
 | 文件 | 大小 | SHA-256（前 16 位） |
 |---|---|---|
-| `模具配件出入库.exe` | 11,737,750 B | `ad272d43776e9606` |
+| `模具配件出入库.exe` | 11,738,548 B | `769291c15d3ee426` |
 | `启动服务.bat` | 2,323 B | `3b97530a7528863a` |
-| `文档/使用说明.md` | 21,302 B | `956036f3ce231f5b` |
-| `文档/README-技术说明.md` | 45,197 B | `5db06de9274a8301` |
+| `模具配件档案_导入范本.xlsx` | 69,584 B | `7cbd314ecebb8a58` |
+| `文档/使用说明.md` | 21,743 B | `96ad2f8ad7ff8f37` |
+| `文档/README-技术说明.md` | 50,845 B | `0d89ac8ad3ebf27c` |
 
 复核完整校验值：
 
